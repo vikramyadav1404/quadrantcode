@@ -397,6 +397,59 @@ export const STRESS_GENERATORS: Record<string, StressGenerator> = {
     },
   },
   'lighthouse-stair-effort': plain(1, (r) => val(r, 0, 9, [1000])),
+  'lift-counterweight-pairs': plain(
+    0,
+    (r) => val(r, 0, 9, [BIG]),
+    (r) => val(r, 1, 6, [BIG]),
+  ),
+  'darkroom-filter-chains': plain(
+    1,
+    (r) => val(r, 1, 6, [1000]),
+    (r) => val(r, 0, 40, [BIG]),
+  ),
+  'stage-mic-crosstalk': {
+    // k is tied to the number of pairs, so items are not independent: no shrink.
+    generate(rng, size) {
+      const positions = list(rng, 2, Math.max(2, cap(size)), () => val(rng, 0, 9, [BIG]));
+      const pairs = (positions.length * (positions.length - 1)) / 2;
+      return [int(rng, 1, pairs), ...positions];
+    },
+  },
+  'false-summit-log': plain(1, (r) => val(r, -5, 5, PM)),
+  'reading-room-desk': plain(
+    1,
+    (r) => val(r, 0, 5, [BIG]),
+    (r) => int(r, 1, 4),
+  ),
+  'catalogue-card-orders': {
+    generate(rng, size) {
+      const n = int(rng, 1, cap(size));
+      const pool = shuffle(
+        rng,
+        Array.from({ length: 20 }, (_, i) => i + 1),
+      );
+      const cards = pool.slice(0, n);
+      if (rng() < 0.12) cards[int(rng, 0, n - 1)] = BIG;
+      return cards;
+    },
+    // Dropping a card keeps the rest distinct.
+    shrink: { header: 0, minItems: 1 },
+  },
+  'glaze-kiln-cooldown': plain(
+    1,
+    (r) => val(r, 0, 3, [BIG]),
+    (r) => val(r, 0, 4, [1_000_000]),
+  ),
+  'stepping-stone-hops': {
+    // Hop lengths and the start are bounded by the number of stones: no shrink.
+    generate(rng, size) {
+      const n = int(rng, 1, cap(size));
+      const hops = Array.from({ length: n }, () => (rng() < 0.15 ? 0 : int(rng, 1, n)));
+      return [int(rng, 0, n - 1), ...hops];
+    },
+  },
+  'lighting-preset-flips': plain(1, (r) => val(r, 0, 15, [1_073_741_823, 536_870_912])),
+  'timetable-even-departures': plain(1, (r) => val(r, -4, 4, PM)),
 };
 
 /** The stdin a test case would hold for these integers. */
