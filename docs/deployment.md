@@ -85,8 +85,11 @@ npm run native:import
 ```
 
 The importer is transactional and idempotent: rerunning the same versions is a
-no-op. It imports 100 problems and 20 pattern-based mock papers as
-`needs_review`; it does not bypass editorial or real-provider validation.
+no-op. It imports every problem in the `batch-*.json` files of
+`data/native-problems/` (not `retired/`) and every paper in
+`data/assessment-papers.json`, all as `needs_review`; it does not bypass editorial
+or real-provider validation. (This said "100 problems and 20 papers" until D27
+retired that library; the counts are left to the data so they cannot drift.)
 
 Before publishing any problem, configure Judge0 and use the admin problem
 review workflow to validate all five languages against every stored case. A
