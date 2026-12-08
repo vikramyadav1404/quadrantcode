@@ -56,7 +56,8 @@ into what to practise next.
 - **CI on every push:** typecheck, lint, format, a WCAG contrast gate, Vitest
   against a real Postgres 16 (including every migration applied up, rolled back
   to empty and re-applied), a deployment-contract check, the build, Playwright,
-  and a gitleaks scan over full history.
+  all five reference solutions of every original problem compiled and run
+  against every test, and a gitleaks scan over full history.
 
 ## Contents
 
@@ -82,16 +83,16 @@ into what to practise next.
 
 ## At a glance
 
-|                       |                                                                                         |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| **Original problems** | 56, each with visible and hidden tests, hints and an editorial, in 5 languages          |
-| **Catalog**           | The originals plus external problems (Codeforces, LeetCode) as a title and a link only  |
-| **Mock OAs**          | 13 timed papers (easy + 2 medium + hard, 90 min), scored on server-verified submits     |
-| **Code execution**    | Self-hosted Judge0 on Azure, reachable only through a Cloudflare Tunnel                 |
-| **Tests**             | Vitest against a real Postgres and Playwright in the browser, run in CI on every push   |
-| **Database**          | 51 tables, 34 versioned migrations, each with a hand-written down migration             |
-| **Operations**        | CI on every push, uptime check every 30 min, daily encrypted backup verified by restore |
-| **Decisions**         | Recorded in [`docs/decisions.md`](docs/decisions.md), with the alternatives rejected    |
+|                       |                                                                                        |
+| --------------------- | -------------------------------------------------------------------------------------- |
+| **Original problems** | 56, each with visible and hidden tests, hints and an editorial, in 5 languages         |
+| **Catalog**           | The originals plus external problems (Codeforces, LeetCode) as a title and a link only |
+| **Mock OAs**          | 13 timed papers (easy + 2 medium + hard, 90 min), scored on server-verified submits    |
+| **Code execution**    | Self-hosted Judge0 on Azure, reachable only through a Cloudflare Tunnel                |
+| **Tests**             | Vitest against a real Postgres and Playwright in the browser, run in CI on every push  |
+| **Database**          | 51 tables, 34 versioned migrations, each with a hand-written down migration            |
+| **Operations**        | CI on every push, scheduled uptime check, daily encrypted backup verified by restore   |
+| **Decisions**         | Recorded in [`docs/decisions.md`](docs/decisions.md), with the alternatives rejected   |
 
 ---
 
@@ -190,7 +191,7 @@ flowchart LR
 flowchart LR
     subgraph OPS["GitHub Actions"]
         CI["CI<br/>typecheck · lint · tests · e2e · gitleaks"]
-        UP["Uptime<br/>every 30 min"]
+        UP["Uptime<br/>scheduled · 30 min"]
         BK["Database backup<br/>daily · AES-256"]
         MG["Production migration<br/>manual, after a backup"]
     end
@@ -459,22 +460,23 @@ npm run contrast        # WCAG token audit
 - Run one suite at a time against one database: each run rebuilds the `public`
   schema, so two runs at once collide.
 - CI runs typecheck, lint, format, contrast, the full suite, a deployment
-  contract check, the build, Playwright and a gitleaks scan over full history.
+  contract check, the build, Playwright, reference validation in all five
+  languages and a gitleaks scan over full history.
 
 ---
 
 ## Operations
 
-| Task               | How                                                                                                   |
-| ------------------ | ----------------------------------------------------------------------------------------------------- |
-| Deploy             | Merge to `main` → Vercel; the build runs `deploy:check` first and fails on a bad environment          |
-| Database migration | Actions → **Production database migration** (manual; take a fresh backup first)                       |
-| Backup / restore   | Daily at 02:13 IST, or Actions → **Database backup** → Run · [`docs/db-backup.md`](docs/db-backup.md) |
-| Execution recovery | Daily cron `/api/cron/executions/reconcile` — expired leases, undispatched jobs                       |
-| Uptime             | Every 30 min: site, Judge0 tunnel and a sibling service; a failure emails the owner                   |
-| Judge0 host        | [`docs/judge0-provisioning.md`](docs/judge0-provisioning.md)                                          |
-| Beta testers       | [`docs/beta-testing.md`](docs/beta-testing.md) · Settings → Send feedback                             |
-| Privacy            | [`docs/privacy.md`](docs/privacy.md) and `/privacy`                                                   |
+| Task               | How                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Deploy             | Merge to `main` → Vercel; the build runs `deploy:check` first and fails on a bad environment                   |
+| Database migration | Actions → **Production database migration** (manual; take a fresh backup first)                                |
+| Backup / restore   | Daily (scheduled 02:13 IST), or Actions → **Database backup** → Run · [`docs/db-backup.md`](docs/db-backup.md) |
+| Execution recovery | Daily cron `/api/cron/executions/reconcile` — expired leases, undispatched jobs                                |
+| Uptime             | Site, Judge0 tunnel and a sibling service; a failure emails the owner                                          |
+| Judge0 host        | [`docs/judge0-provisioning.md`](docs/judge0-provisioning.md)                                                   |
+| Beta testers       | [`docs/beta-testing.md`](docs/beta-testing.md) · Settings → Send feedback                                      |
+| Privacy            | [`docs/privacy.md`](docs/privacy.md) and `/privacy`                                                            |
 
 ## Honest status
 
@@ -496,9 +498,10 @@ npm run contrast        # WCAG token audit
 
 ## What's still open
 
-- **Reference validation is not in CI.** `npm run native:validate-references`
-  compiles and runs all five references against every test, but runs only by
-  hand and in the admin publish flow.
+- **The uptime check runs less often than scheduled.** It is set for every 30
+  minutes, but GitHub runs scheduled workflows on a best-effort basis, and in
+  practice it has run a few times a day. A minute-level monitor needs an
+  external pinger.
 - **`FEATURE_TIMELINE` is declared and read by nothing.** Snapshot capture runs
   regardless; the flag is kept as intent and labelled that way in
   `.env.example`.
