@@ -166,3 +166,36 @@ jobs:
           name: playwright-report
           path: .playwright/report
           retention-days: 7
+
+  # SEPARATE JOB: compiles and runs all five reference solutions of every
+  # original problem against every test case, on the runner's own toolchains.
+  # Until this job existed the gate only ran by hand and from the admin publish
+  # flow, so an edited test or reference could reach main without it. No
+  # database and no Judge0 needed; --no-cache because nothing persists here.
+  references:
+    name: reference solutions (5 languages)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install
+        run: npm ci
+
+      - name: Validate reference solutions
+        run: npm run native:validate-references -- --no-cache
