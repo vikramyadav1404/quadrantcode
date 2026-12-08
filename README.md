@@ -27,7 +27,7 @@ stuck, what you got wrong, and what to revise next — not just that you solved 
 | **Mock OAs**          | 13 timed papers (easy + 2 medium + hard, 90 min), scored on server-verified submits     |
 | **Code execution**    | Self-hosted Judge0 on Azure, reachable only through a Cloudflare Tunnel                 |
 | **Tests**             | Vitest against a real Postgres and Playwright in the browser, run in CI on every push   |
-| **Database**          | 50 tables, 33 versioned migrations, each with a hand-written down migration             |
+| **Database**          | 51 tables, 34 versioned migrations, each with a hand-written down migration             |
 | **Operations**        | CI on every push, uptime check every 30 min, daily encrypted backup verified by restore |
 | **Decisions**         | Recorded in [`docs/decisions.md`](docs/decisions.md), with the alternatives rejected    |
 
@@ -60,6 +60,13 @@ practise next.
 | **Codeforces sync**     | Connect a handle; accepted problems are imported and marked solved through Codeforces' official API                                                                |
 | **Import / export**     | CSV in and out, idempotent; LeetCode and HackerRank lists come in this way                                                                                         |
 | **Analytics**           | Streak, heatmap, topic strength, recurring mistakes — precomputed rollups, hand-written SVG charts                                                                 |
+| **Monthly report**      | A mistakes report at `/mistakes/report`; the PDF is the same page, printed                                                                                         |
+| **Daily goal**          | Goal, timezone and activity heatmap — every day boundary is resolved in the user's own timezone                                                                    |
+| **Prep tracks**         | Ordered sections over catalog problems, with time remaining estimated from your own solving speed                                                                  |
+| **Company preparation** | A directory of company-style patterns with original practice and moderated candidate interview reports — never presented as official or previously asked questions |
+| **Public profile**      | Opt-in page at `/u/<handle>`, with a switch for each stat shown; a profile that is off or deleted is the same 404                                                  |
+| **Admin console**       | Problem editor, preview and CSV import, mock papers, companies, report moderation, audit log, health                                                               |
+| **Themes**              | Dark (default) and light                                                                                                                                           |
 
 ---
 
@@ -250,8 +257,10 @@ on request · **D28** a hash proves nothing about a schema.
 | Framework     | Next.js 16 (App Router, Turbopack), React 19                           |
 | Language      | TypeScript — `strict` + `noUncheckedIndexedAccess`                     |
 | Styling       | Tailwind CSS 4 with a token layer and a WCAG contrast gate in CI       |
-| Database      | PostgreSQL on Neon, Drizzle ORM, 33 migrations with hand-written downs |
+| Database      | PostgreSQL on Neon, Drizzle ORM, 34 migrations with hand-written downs |
 | Auth          | Auth.js v5 — GitHub OAuth and email magic link, database sessions      |
+| Email         | Resend, or Gmail SMTP as the free fallback                             |
+| Monitoring    | Sentry (optional), structured logs, health and readiness probes        |
 | Execution     | Judge0 CE on an Azure VM behind a Cloudflare Tunnel                    |
 | Validation    | Zod at every server boundary                                           |
 | AI (optional) | Gemini API for hints, behind `FEATURE_AI`                              |
@@ -269,6 +278,9 @@ server/
   services/          domain logic: execution, session, revision, assessments,
                      hints, ingest (CSV + Codeforces), analytics, streak, …
 lib/                 code shared with the client: flags, env, view models
+middleware.ts        edge login gate (session or redirect) and request ids
+worker/              standalone worker entrypoint (lifecycle only; no queues attach)
+sandbox/             execution image definition and runner policy
 data/                original problems (native-problems/) and mock OA papers
 scripts/             importers, generators, backup, validation
 tests/  e2e/         Vitest suites and Playwright specs
@@ -301,6 +313,14 @@ Everything else gates an optional integration. Locally some fall back to
 stand-ins (OTPs print to the console, execution uses a fake that runs nothing);
 **in production those stand-ins refuse to start**, so a half-configured feature
 is off rather than quietly wrong.
+
+To load the checked-in problem library and mock papers into a fresh database:
+
+```bash
+npm run native:validate && npm run papers:validate
+npm run native:import          # transactional and idempotent; imports as needs_review
+npm run companies:seed         # optional — populates /companies
+```
 
 ## Testing
 
