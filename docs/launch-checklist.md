@@ -78,7 +78,10 @@ unchanged._
       same gate one at a time; all 46 are `published`. 2026-11-15: the ten batch-05
       problems (#86) went through the same gate one at a time, through the Judge0
       tunnel; two validations timed out waiting on Judge0 and passed on a second
-      run. All 56 are `published`.)_
+      run. All 56 are `published`. 2026-12-09: the ten batch-06 problems (#104) were
+      imported into production and went through the same gate one at a time;
+      lift-counterweight-pairs failed once on a JavaScript time limit (test 12) and
+      passed on a second run. All 66 are `published`.)_
 
 ## Release gate
 
