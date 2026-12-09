@@ -14,6 +14,11 @@
 **A DSA practice platform that records _how_ you solved a problem — where you got
 stuck, what you got wrong, and what to revise next — not just that you solved it.**
 
+![Quadrantcode demo: the dashboard, an original problem, a timed session, a C++ solution submitted and accepted on every hidden test, then the revision queue and analytics](docs/screenshots/demo.gif)
+
+<sub>Recorded locally against made-up history, sped up 1.3×. The code really runs: a
+local Judge0-compatible runner compiles it and checks every test.</sub>
+
 You grind a hundred problems, and three weeks later you cannot answer the only
 questions that matter: **where did I get stuck, what did I get wrong, and what
 should I revise first?** Judges record an outcome — accepted or not. They do not
