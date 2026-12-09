@@ -118,6 +118,9 @@ export default defineConfig({
           ? (process.env.EXECUTION_SANDBOX_IMAGE ?? '')
           : '',
         FEATURE_EXECUTION: 'true',
+        // F3.2 · `timeline.spec.ts` reads back the snapshots a run captures,
+        // and capture is off unless this kill switch is on.
+        FEATURE_TIMELINE: 'true',
         /*
          * F4.1 · `native-platform.spec.ts` exists to exercise ORIGINAL problems
          * end to end — opening one, running code against it, submitting.
