@@ -116,6 +116,8 @@ unchanged._
 ## Post-deploy
 
 - [x] `/api/health/live` returns 200 and `alive`. _(checked 2026-11-09)_
+- [x] External uptime monitor on `/api/health/live`. _(2026-12-09: UptimeRobot,
+      every 5 minutes, email alerts; first check Up)_
 - [x] `/api/health/ready` returns 200 and `ready`. _(checked 2026-11-09: postgres
       and configuration up; execution and monitoring configured; avatar storage
       unavailable)_

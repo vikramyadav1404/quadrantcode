@@ -96,7 +96,7 @@ into what to practise next.
 | **Code execution**    | Self-hosted Judge0 on Azure, reachable only through a Cloudflare Tunnel                |
 | **Tests**             | Vitest against a real Postgres and Playwright in the browser, run in CI on every push  |
 | **Database**          | 51 tables, 34 versioned migrations, each with a hand-written down migration            |
-| **Operations**        | CI on every push, scheduled uptime check, daily encrypted backup verified by restore   |
+| **Operations**        | CI on every push, 5-minute uptime monitor, daily encrypted backup verified by restore  |
 | **Decisions**         | Recorded in [`docs/decisions.md`](docs/decisions.md), with the alternatives rejected   |
 
 ---
@@ -203,6 +203,7 @@ flowchart LR
     CI -->|"green ⇒ merge"| VER["Vercel deploy"]
     UP -.->|"probe /api/health/live"| VER
     UP -.->|"probe /about"| JT["Judge0 tunnel"]
+    UR["UptimeRobot<br/>every 5 min"] -.->|"probe /api/health/live"| VER
     BK -.->|"pg_dump · restore-check"| DB[("Neon Postgres")]
     MG -.->|"drizzle migrate"| DB
 
@@ -213,7 +214,7 @@ flowchart LR
     classDef target fill:#0ea5e9,stroke:#0369a1,color:#ffffff
     classDef db fill:#10b981,stroke:#047857,color:#ffffff,stroke-width:2px
     class CI ci
-    class UP up
+    class UP,UR up
     class BK bk
     class MG mg
     class VER,JT target
@@ -472,16 +473,16 @@ npm run contrast        # WCAG token audit
 
 ## Operations
 
-| Task               | How                                                                                                            |
-| ------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Deploy             | Merge to `main` → Vercel; the build runs `deploy:check` first and fails on a bad environment                   |
-| Database migration | Actions → **Production database migration** (manual; take a fresh backup first)                                |
-| Backup / restore   | Daily (scheduled 02:13 IST), or Actions → **Database backup** → Run · [`docs/db-backup.md`](docs/db-backup.md) |
-| Execution recovery | Daily cron `/api/cron/executions/reconcile` — expired leases, undispatched jobs                                |
-| Uptime             | Site, Judge0 tunnel and a sibling service; a failure emails the owner                                          |
-| Judge0 host        | [`docs/judge0-provisioning.md`](docs/judge0-provisioning.md)                                                   |
-| Beta testers       | [`docs/beta-testing.md`](docs/beta-testing.md) · Settings → Send feedback                                      |
-| Privacy            | [`docs/privacy.md`](docs/privacy.md) and `/privacy`                                                            |
+| Task               | How                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deploy             | Merge to `main` → Vercel; the build runs `deploy:check` first and fails on a bad environment                                                            |
+| Database migration | Actions → **Production database migration** (manual; take a fresh backup first)                                                                         |
+| Backup / restore   | Daily (scheduled 02:13 IST), or Actions → **Database backup** → Run · [`docs/db-backup.md`](docs/db-backup.md)                                          |
+| Execution recovery | Daily cron `/api/cron/executions/reconcile` — expired leases, undispatched jobs                                                                         |
+| Uptime             | UptimeRobot probes `/api/health/live` every 5 minutes; the GitHub check also probes the Judge0 tunnel and a sibling service. A failure emails the owner |
+| Judge0 host        | [`docs/judge0-provisioning.md`](docs/judge0-provisioning.md)                                                                                            |
+| Beta testers       | [`docs/beta-testing.md`](docs/beta-testing.md) · Settings → Send feedback                                                                               |
+| Privacy            | [`docs/privacy.md`](docs/privacy.md) and `/privacy`                                                                                                     |
 
 ## Honest status
 
@@ -503,10 +504,6 @@ npm run contrast        # WCAG token audit
 
 ## What's still open
 
-- **The uptime check runs less often than scheduled.** It is set for every 30
-  minutes, but GitHub runs scheduled workflows on a best-effort basis, and in
-  practice it has run a few times a day. A minute-level monitor needs an
-  external pinger.
 - **`FEATURE_TIMELINE` is declared and read by nothing.** Snapshot capture runs
   regardless; the flag is kept as intent and labelled that way in
   `.env.example`.
