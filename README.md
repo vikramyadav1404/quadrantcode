@@ -90,7 +90,7 @@ into what to practise next.
 
 |                       |                                                                                        |
 | --------------------- | -------------------------------------------------------------------------------------- |
-| **Original problems** | 56, each with visible and hidden tests, hints and an editorial, in 5 languages         |
+| **Original problems** | 66, each with visible and hidden tests, hints and an editorial, in 5 languages         |
 | **Catalog**           | The originals plus external problems (Codeforces, LeetCode) as a title and a link only |
 | **Mock OAs**          | 13 timed papers (easy + 2 medium + hard, 90 min), scored on server-verified submits    |
 | **Code execution**    | Self-hosted Judge0 on Azure, reachable only through a Cloudflare Tunnel                |
@@ -487,10 +487,10 @@ npm run contrast        # WCAG token audit
 
 - **Portfolio project, live and usable.** Few users so far; the beta feedback
   form is how that grows.
-- **The original library is small on purpose.** 56 problems, each published only
+- **The original library is small on purpose.** 66 problems, each published only
   after five reference solutions passed every test on Judge0. They were drafted
   with AI assistance and checked by code before review; each record's provenance
-  note says how its expected outputs were produced (for batches 3–5, a separate
+  note says how its expected outputs were produced (for batches 3–6, a separate
   brute force). An earlier, larger library turned out to be mostly the same
   problems under different names; the duplicates are archived, not deleted
   ([D27](docs/decisions.md#d27--the-native-library-is-ten-problems-in-a-hundred-skins-and-it-is-not-shipping)).
