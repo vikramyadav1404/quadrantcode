@@ -26,7 +26,7 @@ import { submitExecutionSchema } from '@/server/services/execution/input';
 import { captureSnapshot } from '@/server/services/timeline';
 import { snapshotCaptureEnabled } from '@/server/services/profile';
 import { recordEvent } from '@/server/services/session';
-import { assertFeatureEnabled } from '@/lib/flags';
+import { assertFeatureEnabled, isFeatureEnabled } from '@/lib/flags';
 import { z } from 'zod';
 import { HintError, requestHint } from '@/server/services/hints';
 
@@ -114,11 +114,16 @@ export async function submitRunAction(input: unknown): Promise<SubmitRunResult> 
         trigger: 'run_attempt',
         occurredAt,
         /*
-         * The user's own setting, from `/settings/privacy`. Read here rather
-         * than passed in: a client that could send `enabled: true` would be
-         * able to switch capture back on for someone who turned it off.
+         * Two switches, and both must be on. `FEATURE_TIMELINE` is the
+         * operator's kill switch for all capture; the user's own setting, from
+         * `/settings/privacy`, is theirs. Both are read here rather than passed
+         * in: a client that could send `enabled: true` would be able to switch
+         * capture back on for someone who turned it off. The flag is checked
+         * first so a disabled deployment does not query the profile.
          */
-        enabled: await snapshotCaptureEnabled(getDb(), user.id),
+        enabled:
+          isFeatureEnabled('FEATURE_TIMELINE') &&
+          (await snapshotCaptureEnabled(getDb(), user.id)),
       });
 
       /*

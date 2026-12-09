@@ -24,14 +24,18 @@ import type { EnvSource } from './env';
  * (F1.3), FEATURE_STUCK_INFERENCE (F3.3) and FEATURE_MISTAKE_MEMORY (F3.5).
  * None was ever read. A kill switch nobody reads is not a kill switch.
  *
- * What remains is every flag that is enforced, plus two held deliberately
- * unwired with the reason recorded in `docs/status.md`.
+ * What remains is every flag that is enforced. FEATURE_TIMELINE was the last
+ * one held unwired; it became the kill switch for snapshot capture on
+ * 2026-12-09 (see `docs/status.md`).
  */
 export const FEATURE_FLAGS = [
   'FEATURE_PHONE_OTP', // F0.3 auth-verification — enforced
   'FEATURE_EXECUTION', // F3.1 execution-pipeline — enforced
   'FEATURE_MOCKS', // F4.5 mock-assessment — enforced
-  'FEATURE_TIMELINE', // F3.2 solve-timeline — NOT wired; see docs/status.md
+  // Kill switch for code-snapshot capture on a run. Off stops new snapshots for
+  // everyone; history already saved, session events and the timeline page are
+  // untouched, and the user's own privacy setting still applies when it is on.
+  'FEATURE_TIMELINE', // F3.2 solve-timeline — enforced
   // Gates originals out of list, search AND detail — all three doors, because
   // a gate on one is a gate the other two route around. `/admin/problems`
   // opts back in explicitly, since review is how an original gets published.

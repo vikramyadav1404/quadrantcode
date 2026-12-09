@@ -504,9 +504,6 @@ npm run contrast        # WCAG token audit
 
 ## What's still open
 
-- **`FEATURE_TIMELINE` is declared and read by nothing.** Snapshot capture runs
-  regardless; the flag is kept as intent and labelled that way in
-  `.env.example`.
 - **The audit log can still be truncated** until a separate least-privilege
   database role exists.
 - **The queue consumer is kept private by a beta Vercel trigger,** not by a

@@ -431,18 +431,20 @@ Recorded because the count looks right and the data does not, and a reviewer
 checking the distribution would find it correct. See **D27** for the full
 measurement and what was done about it.
 
-### One feature flag is deliberately unwired
+### `FEATURE_TIMELINE` is the kill switch for snapshot capture
 
-`FEATURE_TIMELINE` (F3.2) is declared in `lib/flags.ts` and read by nothing.
-**Setting it to `true` or `false` changes no behaviour** — timeline capture runs
-regardless.
+`FEATURE_TIMELINE` (F3.2) was declared and read by nothing until 2026-12-09. It
+survived the 2026-09-16 cull of ten unread flags because it guards a feature that
+exists and would benefit from a switch, given the ninety-day retention promise.
 
-It survived the 2026-09-16 cull that deleted ten flags for exactly this fault,
-because unlike those ten it guards a feature that exists and would benefit from
-a switch: a kill switch for snapshot capture has real value given the ninety-day
-retention promise. It is kept as _intent_, not as a control, and is labelled
-that way in `.env.example` so nobody reads `FEATURE_TIMELINE=false` and
-concludes capture is off.
+It is now read in the run action, before the user's own privacy setting: a run
+saves a code snapshot only when the flag is `true` **and** the user has not
+turned capture off. With the flag off, no new snapshots are written for anyone.
+History already saved, session events (start, pause, stuck) and the timeline
+page are not affected, and "delete my history" still works.
+
+Like every flag it defaults to off, so a deployment must set
+`FEATURE_TIMELINE=true` to keep capturing.
 
 **`FEATURE_ORIGINAL_PROBLEMS` (F4.1) was wired on 2026-09-22** and is now a real
 control. It gates originals out of all three catalog entry points — list, search
